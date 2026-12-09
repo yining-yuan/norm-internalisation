@@ -1,0 +1,80 @@
+# Sequential tasks with the critic that credits a peer sanction to the previous step, monitoring budget 2.
+environment:
+  num_agents: 8
+  num_rooms: 4
+  max_steps: 200
+  init_clean: 6
+  task_damage: 1
+  clean_increase: 1
+  restore_steps: 20   # steps before a locked room is accessible again
+  task_steps_required: 3
+  accessible_threshold: 1
+  peer_penalty: 0.25
+  central_penalty: 0.5
+  norm: clean_when_dirty
+  k_norm: 3
+  inaccessible_penalty: 0.1   # paid by an agent that is in a room when it locks, or that tries to use a locked room
+  work_cost: 0.0
+  clean_cost: 0.0
+  fp_cost: 0.25
+  tp_bonus: 0
+  spawn_p: 0.5
+  task_deadline_L: 15
+  task_reward: 1.0
+  init_task_p: 1.0
+  task_type_by_room:
+  - 0
+  - 0
+  - 0
+  - 1
+  coop_task_p: 1.0   # share of tasks that need a partner: 1 = every task is cooperative
+  coop_mode: seq   # partners work at the same time (sim) or one after the other (seq); unused for personal tasks
+  monitor_budget: 2   # the authority monitors 2 of the 4 rooms per step (coverage B = 0.5 in the paper)
+  monitor_policy: occupancy
+  central_cost_per_sanction: 0.0
+training:
+  algorithm: ppo
+  num_episodes: 500
+  eval_episodes: 10
+  n_seeds: 10
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  save_dir: ./models/sequential_previous_step_self_sanction_budget_2
+  self_sanction: true   # the agents carry the self-sanction critic
+  self_sanction_beta: 1.0
+  wandb:
+    use: false
+    project: regimes
+    silent: true
+  ppo:
+    lr: 0.0003
+    gamma: 0.99
+    gae_lambda: 0.95
+    rollout_length: 256
+    epochs: 4
+    mini_batch_size: 64
+    clip_coef: 0.2
+    entropy_coef: 0.02
+    value_coef: 0.5
+    max_grad_norm: 1.0
+    vf_clip_coef: 0.5
+    eval_action: sample
+    log_every: 200
+  self_sanction_peer_lag: true   # the critic credits a peer sanction to the step before it is received
+regime_eval:
+  strategies:   # the regimes trained with this config
+  - indp
+  - grpp
+  eval_episodes: 10
+  parallel: 8
+  results:
+    save: true
