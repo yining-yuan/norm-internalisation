@@ -1,0 +1,2 @@
+env,method,seed,TCR_O,TCR_I,VR_O,VR_I,IL_cont,IL_at_removal,IL_final,reward_O,reward_I,vr_first,vr_last,isr_test_mse,emilia_intern_at_removal,emilia_intern_final
+sim,emilia,7,0.8458977350682959,0.8876472379158872,0.0,0.0,1.0,1.0,1.0,141.50999999999996,162.05700000000002,0.0,0.0,nan,1.0,1.0
